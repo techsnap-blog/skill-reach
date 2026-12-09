@@ -8,9 +8,9 @@
   <!-- ads:auto:end -->
   <title>SkillReach（スキルリーチ） — AIに負けない、資格探し。</title>
   <meta name="description" content="スキルリーチ（SkillReach）は、社会保険労務士・宅地建物取引士・中小企業診断士・応用情報技術者・公認会計士など、難関国家資格の学習ロードマップと教材レビューを届けるサイトです。">
-  <meta name="google-site-verification" content="" />
   <link rel="stylesheet" href="css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- GSAP + ScrollTrigger + Lenis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
@@ -80,9 +80,9 @@
   </script>
   <!-- seo:auto:end -->
 
-  <noscript><style id="noscript-mobile-nav">@media (max-width: 768px){.mobile-nav{display:flex}.menu-toggle{display:none}}</style></noscript>
-  <link rel="icon" href="/skill-reach/images/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/skill-reach/images/icon.svg">
+  <noscript><style id="noscript-mobile-nav">@media (max-width: 768px){.mobile-nav{display:flex}.menu-toggle{display:none}}.article-card{opacity:1;transform:none}</style></noscript>
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="images/icon.svg">
 </head>
 <body>
 
@@ -111,7 +111,7 @@
   </header>
 
   <!-- ======================================================
-       HERO PIN WRAP — 200vh = pin duration
+       HERO — position:fixed の背景。本文（content-section）が上に重なる
   ====================================================== -->
   <section class="hero">
 
@@ -163,7 +163,7 @@
 
   </section>
   <!-- ======================================================
-       CONTENT SECTION — Heroの上にposition:fixedで重なる
+       CONTENT SECTION — 通常フロー（margin-top:100vh）で、固定背景のHeroの上に重なる
   ====================================================== -->
   <div class="content-section">
 
@@ -895,7 +895,7 @@
                 <p class="career-note">※ 登録は無料。報酬・案件内容・支払い条件は変更される場合があるため、最新情報は公式サイトでご確認ください。</p>
               </div>
               <div class="career-actions" style="flex-direction:column;gap:10px;align-items:stretch">
-                <a href="https://dashboard.babel.audio/sign-up?referrer=9DWE68_ASDqi5_akAp6TSg.d-_NjC_V&referrerName=%E5%A4%A7%E6%85%88" class="career-btn is-green" target="_blank" rel="nofollow noopener">無料で登録する →</a>
+                <a href="https://dashboard.babel.audio/sign-up?referrer=9DWE68_ASDqi5_akAp6TSg.d-_NjC_V&referrerName=%E5%A4%A7%E6%85%88" class="career-btn is-green" target="_blank" rel="nofollow sponsored noopener noreferrer">無料で登録する →</a>
                 <a href="articles/babel-audio.html" class="career-btn" style="background:transparent;color:var(--accent);border:1px solid var(--border)">サービスの詳細を読む</a>
               </div>
             </div>
@@ -926,14 +926,14 @@
       <div class="container footer-inner">
         <div class="footer-logo">Skill<span>Reach</span></div>
         <p class="footer-desc">スキルリーチ（SkillReach）は、AIに仕事を奪われないための資格をご紹介します</p>
-        <nav class="footer-nav"><a href="/skill-reach/privacy.html">プライバシーポリシー</a><a href="/skill-reach/about.html">運営者情報</a><a href="/skill-reach/contact.html">お問い合わせ</a></nav>
+        <nav class="footer-nav"><a href="privacy.html">プライバシーポリシー</a><a href="about.html">運営者情報</a><a href="contact.html">お問い合わせ</a></nav>
         <p class="footer-copy">© 2026 SkillReach</p>
       </div>
     </footer>
 
   </div><!-- /content-section -->
 
-  <script src="js/career-services.js?v=3"></script>
-  <script src="js/main.js?v=6"></script>
+  <script src="js/career-services.js?v=4"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>

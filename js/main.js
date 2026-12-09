@@ -1,9 +1,13 @@
 /* ============================================================
-   SkillReach — main.js  v1.0
-   Pinned Hero + Scroll Overlay via GSAP ScrollTrigger + Lenis
+   SkillReach — main.js
+   固定背景のHero＋スクロール演出（GSAP ScrollTrigger + Lenis）、
+   記事一覧の絞り込み・検索、記事ページの転職支援CTA挿入
    ============================================================ */
 (function () {
   'use strict';
+
+  /* OSの「視差効果を減らす」設定。オンなら慣性スクロールとフェード演出を行わない */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------ Mobile menu ------ */
   const toggle    = document.querySelector('.menu-toggle');
@@ -49,9 +53,11 @@
     if (lenis) {
       lenis.scrollTo(dest, { duration: 1.1 });
     } else {
-      window.scrollTo({ top: dest, behavior: 'smooth' });
+      window.scrollTo({ top: dest, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }
+  /* career-services.js（「閉じる」で一覧の先頭へ戻す処理）からも同じ経路で動かす */
+  window.skillReachScrollTo = smoothScrollTo;
   function smoothScrollToCenter(target) {
     const rect = target.getBoundingClientRect();
     const destination = window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
@@ -83,7 +89,7 @@
          安定していないため、1フレーム待ってから位置を測ってスクロールする。 */
       requestAnimationFrame(() => {
         /* .categoriesはposition:sticky(top:60px)。
-           - 張り付き状態（rect.top<=61 ＝ 一覧の途中〜ランキング・フッター付近）
+           - 張り付き状態（rect.top<=61 ＝ 一覧の途中〜転職支援・フッター付近）
              で押された場合は、絞り込みでページの高さが大きく変わって表示が
              ずれるため、「記事一覧」リンクと同じ一覧先頭へ滑らかに戻して
              絞り込み結果を見せる。
@@ -110,17 +116,19 @@
       scrollToListTop();
     });
   });
-  /* 「転職支援サイト」リンク: 一覧セクションへ滑らかにスクロールする。
+  /* 「副業」「転職支援サイト」リンク: セクションへ滑らかにスクロールする。
      固定ヘッダーに見出しが隠れないよう、CSSのscroll-margin-topを尊重して着地させる
      （中央揃えだと一覧が長い場合に見出しが画面外へ出るため上端着地にする）。 */
-  document.querySelectorAll('a[href="#career-support"]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      setMenu(false);
-      const target = document.getElementById('career-support');
-      if (!target) return;
-      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-      smoothScrollTo(window.scrollY + target.getBoundingClientRect().top - margin);
+  ['side-job', 'career-support'].forEach(id => {
+    document.querySelectorAll('a[href="#' + id + '"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        setMenu(false);
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        smoothScrollTo(window.scrollY + target.getBoundingClientRect().top - margin);
+      });
     });
   });
 
@@ -167,7 +175,7 @@
        場合true。falseなら今回の更新で新たに現れたカードだけフェードさせる
        （「もっと見る」・検索で既表示カードが再フェードして
        チラつくのを避けるため）。 */
-    const animate = !!(opts && opts.animate);
+    const animate = !!(opts && opts.animate) && !reduceMotion;
     const animateAll = !!(opts && opts.animateAll);
     const prevVisible = animate
       ? new Set(allCards.filter(c => c.style.display !== 'none' && !c.classList.contains('more-hidden')))
@@ -213,10 +221,17 @@
           card.style.transition = 'opacity 0.5s ease ' + delay + ', transform 0.5s ease ' + delay;
           card.style.opacity = '1';
           card.style.transform = 'translateY(0px)';
-          card.addEventListener('transitionend', function clearTransition() {
+          /* 子要素（画像の拡大など）の transitionend は無視する。絞り込みで
+             display:none になると transitionend の代わりに transitioncancel が来る
+             ので、どちらでも片付けてリスナーを残さない。 */
+          const clearTransition = (ev) => {
+            if (ev.target !== card) return;
             card.style.transition = '';
             card.removeEventListener('transitionend', clearTransition);
-          });
+            card.removeEventListener('transitioncancel', clearTransition);
+          };
+          card.addEventListener('transitionend', clearTransition);
+          card.addEventListener('transitioncancel', clearTransition);
         } else {
           card.style.transition = '';
           card.style.opacity = '1';
@@ -239,17 +254,25 @@
 
   if (showMoreBtn) {
     showMoreBtn.addEventListener('click', () => {
+      /* 押したボタン自体が消えるので、キーボード操作のフォーカスが先頭へ
+         飛ばないよう、新しく出た最初のカードのリンクへ移す */
+      const firstNew = allCards.find(c => c.classList.contains('more-hidden') && c.style.display !== 'none');
       articlesExpanded = true;
       updateArticleVisibility({ forceReveal: true, animate: true });
+      const link = firstNew && firstNew.querySelector('h3 a');
+      if (link) link.focus({ preventScroll: true });
     });
   }
 
   /* ------ Category filter ------ */
   const catBtns = document.querySelectorAll('.cat-btn');
+  /* 選択中のボタンを読み上げでも分かるよう aria-pressed を .active と揃える */
+  catBtns.forEach(b => b.setAttribute('aria-pressed', b.classList.contains('active') ? 'true' : 'false'));
   catBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      catBtns.forEach(b => b.classList.remove('active'));
+      catBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       currentCat = btn.dataset.cat;
       articlesExpanded = false;  /* カテゴリ切替時は毎回15件制限から再スタート */
       /* 検索キーワードが残ったままだと「カテゴリ×検索」のAND条件で
@@ -297,6 +320,14 @@
     if (!link) return;
     card.addEventListener('click', (e) => {
       if (e.target.closest('a')) return; /* タイトルリンク自身のクリックはそのまま任せる */
+      /* 抜粋の文字を選択しただけのときは移動しない */
+      const sel = window.getSelection && window.getSelection();
+      if (sel && !sel.isCollapsed && card.contains(sel.anchorNode)) return;
+      /* Ctrl/⌘/Shift＋クリックは通常のリンクと同じく新しいタブ・窓で開く */
+      if (e.ctrlKey || e.metaKey || e.shiftKey) {
+        window.open(link.href, '_blank', 'noopener');
+        return;
+      }
       window.location.href = link.href;
     });
   });
@@ -319,6 +350,11 @@
 
   /* ------ Main GSAP init ------ */
   function initScrollAnimations() {
+    if (reduceMotion) {
+      /* 演出なし: カードはすぐ表示し、慣性スクロールもHeroの変化も付けない */
+      allCards.forEach(c => c.classList.add('visible'));
+      return;
+    }
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
       initCardFadeIn();
       return;
@@ -409,7 +445,13 @@
     }
 
     /* === Article cards stagger === */
-    const cards = gsap.utils.toArray('.article-card');
+    /* 初期化（window の load）の時点で既に画面内に見えているカードは対象外。
+       fromTo は即座に opacity:0 を書くため、表示済みのカードが一度消えて
+       もう一度フェードインする「ちらつき」になる（途中位置での再読み込み等）。 */
+    const cards = gsap.utils.toArray('.article-card').filter(card => {
+      const r = card.getBoundingClientRect();
+      return !(card.classList.contains('visible') && r.height > 0 && r.top < window.innerHeight && r.bottom > 0);
+    });
     cards.forEach((card, i) => {
       gsap.fromTo(card,
         { opacity: 0, y: 32 },

@@ -181,12 +181,12 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
    content-sectionが半透明になった今は、このグラデーションが
    そのまま帯として透けて見えてしまうため。 */
 /* ===================================================
-   HERO SEARCH — 「最新レビューを読む」ボタンがあった位置に配置。
+   HERO SEARCH — ヒーローの見出しの下に置く記事検索欄。
    余計な見出し文言は置かず、入力欄のみ
    =================================================== */
 .hero-search {
   position: relative;
-  /* hero-text-overlay > * の width:min(280px,88%) をそのまま使う */
+  /* hero-text-overlay > * の width:min(340px,100%) をそのまま使う */
 }
 .hero-search svg {
   position: absolute; left: 16px; top: 50%;
@@ -293,7 +293,7 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
   justify-content: flex-end;
   /* 右端基準で配置 — padding-leftは使わない */
   /* padding-bottomを増やしてテキストブロックを上に持ち上げる
-     （「本音のガジェットレビュー」がHeroの鼻あたりに来るバランス） */
+     （Hero画像に対する見出しの位置バランスを取るための値） */
   padding: 0 0 42vh 0;
   transform: translateX(2vw);
   align-items: flex-end;        /* テキストを列の右端（=Hero中央）に寄せる */
@@ -332,7 +332,7 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
   line-height: 1.85; margin-bottom: 28px;
 }
 .btn-primary {
-  /* .hero-text-overlay > * の width:min(280px,88%)を打ち消し、
+  /* .hero-text-overlay > * の width:min(340px,100%)を打ち消し、
      ピル型ボタンは常にテキストに合わせた幅にする */
   width: auto;
   display: inline-block;
@@ -372,7 +372,7 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
    Heroはposition:fixedで背景に固定されている。
    content-sectionはHeroの高さ分だけmargin-topを設けて
    通常フローでHeroの下から始まる。
-   GSAPがtranslateYでHero上にせり上がる演出をする。
+   位置は動かさず、GSAPはopacityだけを変える（main.js参照）。
    =================================================== */
 .content-section {
   /* Heroはfixedで背景に固定済みなので、通常フロー(relative)に
@@ -506,12 +506,16 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
     box-shadow 0.35s,
     border-color 0.35s;
 }
-.article-card:hover {
-  border-color: var(--border-light);
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-5px) !important;
+/* hoverできる端末だけ。タッチ端末ではタップ後にhoverが残り、
+   戻るボタンで戻ったときにカードが浮いたままになるため */
+@media (hover: hover) {
+  .article-card:hover {
+    border-color: var(--border-light);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-5px) !important;
+  }
+  .article-card:hover .card-img img { transform: scale(1.035); }
 }
-.article-card:hover .card-img img { transform: scale(1.035); }
 
 .card-img {
   width: 100%; aspect-ratio: 4/3;
@@ -667,13 +671,16 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
 @media (prefers-reduced-motion: reduce) {
   .career-card { transition: border-color 0.25s, box-shadow 0.25s; }
   .career-card.is-revealing { opacity: 1; transform: none; }
+  /* 「視差効果を減らす」がオンなら、スクロール案内の上下動とカードの出現演出を止める */
+  .hero-scroll-hint { animation: none; }
+  .article-card, .article-card.visible { transition: border-color 0.25s, box-shadow 0.25s; transform: none; }
 }
 
 /* ===== X SECTION ===== */
 .x-section {
   padding: 72px 0;
   border-top: 1px solid var(--border);
-  /* 記事一覧・ランキングと同じ半透明にし、Heroが透けて見えるよう統一 */
+  /* 記事一覧と同じ半透明にし、Heroが透けて見えるよう統一 */
   background: rgba(247,245,241, 0.55);
   backdrop-filter: blur(16px) saturate(120%);
   -webkit-backdrop-filter: blur(16px) saturate(120%);
@@ -700,7 +707,7 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
 /* ===== FOOTER ===== */
 .site-footer {
   padding: 60px 0 36px;
-  /* 記事一覧・ランキング・Xセクションと同じ半透明にし、Heroが透けて見えるよう統一 */
+  /* 記事一覧と同じ半透明にし、Heroが透けて見えるよう統一 */
   background: rgba(237,233,227, 0.55);
   backdrop-filter: blur(16px) saturate(120%);
   -webkit-backdrop-filter: blur(16px) saturate(120%);
@@ -741,7 +748,7 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
   .container { padding: 0 16px; }
 
   .hero-search input {
-    font-size: 0.9rem;                /* iOSの自動ズームを避けつつ読める大きさ */
+    font-size: 16px;                  /* iOS Safari は16px未満の入力欄にフォーカスすると画面を拡大するため */
     padding: 13px 16px 13px 38px;
   }
 
@@ -758,7 +765,7 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
     padding: 11vh 16px 3vh;
     text-align: left;
     align-items: flex-start;
-    transform: none;  /* デスクトップ用のtranslateX(8vw)をモバイルでは無効化 */
+    transform: none;  /* デスクトップ用のtranslateX(2vw)をモバイルでは無効化 */
   }
   .hero-image-wrap {
     justify-content: flex-end;    /* 人物を右端ギリギリに寄せる */
@@ -890,7 +897,7 @@ h1, h2, h3, p, li, td, th, a, .card-excerpt { overflow-wrap: anywhere; word-brea
   .hero-image-wrap img { max-height: 92vh; width: auto; }
 }
 
-/* ===== ARTICLE PROMO CTA (article-promo.jsが自動挿入) ===== */
+/* ===== ARTICLE PROMO CTA（現在どのページも article-promo.js を読み込んでおらず未使用） ===== */
 .amazon-music-cta {
   background: #0a0a0a; border-radius: 12px; padding: 1.5rem;
   margin: 0 0 2rem; display: flex; flex-direction: column;

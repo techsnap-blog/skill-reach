@@ -1,7 +1,7 @@
 /* ===== ARTICLE PAGE ===== */
 .article-main { padding: 48px 0 72px; }
 /* .amazon-music-cta 等のスタイルはcss/style.cssに統一
-   （article.cssを読み込んでいない記事テンプレートがあるため） */
+   （現在は全記事が article.css も読み込んでいる） */
 
 .article-layout {
   display: grid;
@@ -136,10 +136,12 @@
   font-size: 0.72rem; font-weight: 700; margin-top: 1px;
 }
 .check-list li.is-good::before,
-.check-list li:not(.is-warn)::before {
+.check-list li:not(.is-warn):not(.is-bad)::before {
   content: "✓"; background: rgba(74,122,88,0.14); color: var(--green);
 }
-.check-list li.is-warn::before {
+/* is-bad は「慎重に検討したい人」の項目。✓（おすすめ）と同じ見た目にしない */
+.check-list li.is-warn::before,
+.check-list li.is-bad::before {
   content: "!"; background: rgba(176,138,78,0.16); color: var(--gold);
 }
 

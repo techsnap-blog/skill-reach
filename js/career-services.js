@@ -101,9 +101,7 @@
       published: true,
     },
 
-    /* --- 提携申請中の枠（本番非表示） ------------------------------
-       TODO: 提携承認後、正式なサービス情報・ロゴ・アフィリエイトURLへ差し替え、
-             確認後に published を true にする */
+    /* --- 退職代行（ボタンは緑） ------------------------------ */
     {
       name: '退職代行ニコイチ',
       category: '退職代行',
@@ -136,6 +134,8 @@
       pr: true,
       published: true,
     },
+
+    /* --- 提携申請中の枠（本番非表示） ------------------------------ */
     {
       // TODO: 提携承認後、正式なサービス情報・ロゴ・アフィリエイトURLへ差し替え、
       //       確認後に published を true にする
@@ -156,7 +156,9 @@
   /* ------------------------------------------------------------
      公開条件の判定
      ------------------------------------------------------------ */
-  const PLACEHOLDER = /^[（(]?(未定|仮|TODO|placeholder|ダミー|提携申請中)/i;
+  /* 「仮」は単独（「仮」「（仮）」「仮 〜」）のときだけ仮文字列とみなす。
+     「仮想〜」のように仮で始まる正式名称まで非公開にしないため。 */
+  const PLACEHOLDER = /^[（(]?(未定|仮(?=$|[\s)）:：])|TODO|placeholder|ダミー|提携申請中)/i;
 
   function isValidAffiliateUrl(value) {
     if (typeof value !== 'string') return false;
@@ -325,10 +327,13 @@
         if (top < 0) {
           const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
           const dest = Math.max(0, window.scrollY + top - margin);
-          window.scrollTo({
-            top: dest,
-            behavior: reduceMotion.matches ? 'auto' : 'smooth',
-          });
+          /* Lenis 動作中にネイティブの smooth scroll を呼ぶと途中で止まるため、
+             main.js のヘルパー（Lenis があればそちら経由）を使う */
+          if (typeof window.skillReachScrollTo === 'function' && !reduceMotion.matches) {
+            window.skillReachScrollTo(dest);
+          } else {
+            window.scrollTo({ top: dest, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+          }
         }
       }
     }
